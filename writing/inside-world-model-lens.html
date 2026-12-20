@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Inside World Model Lens — Almagest</title>
+<meta name="claude:search" content="How World Model Lens gives every world model family one interface for interpretability, with a quickstart and early findings.">
+<meta name="description" content="How World Model Lens gives every world model family one interface for interpretability, with a quickstart and early findings.">
+<meta property="og:title" content="Inside World Model Lens — Almagest">
+<meta property="og:description" content="How World Model Lens gives every world model family one interface for interpretability, with a quickstart and early findings.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,500;0,8..60,600;1,8..60,400&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap">
+<link rel="stylesheet" href="../style.css?v=cd78572e">
+</head>
+<body data-root="../">
+<header class="top"><div class="wrap">
+<a class="logo" href="../index.html">Almagest</a>
+<div class="search" role="search"><input id="q" type="search" placeholder="Search research and writing" aria-label="Search research and writing" autocomplete="off"><div class="results" id="qr" role="listbox"></div></div>
+<a class="gh" href="https://github.com/Bhavith-Chandra/WorldModelLens" target="_blank" rel="noopener">GitHub</a>
+</div></header>
+<div class="wrap art"><aside class="toc"><a class="back" href="../writing.html">← Writing</a><h6>Contents</h6><a class="t" href="#interface">One interface for every world model</a><a class="t" href="#families">Supported families</a><a class="t" href="#quickstart">Quickstart</a><a class="t" href="#findings">Early findings</a><a class="t" href="#use">How we use it at Almagest</a><a class="t" href="#involved">Get involved</a></aside>
+<article><div class="eyebrow g">Post</div><h1>Inside World Model Lens</h1><p class="sub">Why world models needed a shared interpretability library, how ours works across model families, and what we found with it.</p><div class="meta">Bhavith Chandra Challagundla<i>·</i>Dec 2026<i>·</i>7 min read</div>
+<div class="prose"><figure><div class="fig"><svg viewBox="0 0 560 330" role="img" aria-label="Five latent states, each hooked and cached"><line x1="60" y1="170" x2="500" y2="170" stroke="#1b1b19" stroke-width="1.6"/><rect x="60" y="86" width="76" height="176" rx="9" fill="#fff" stroke="#1b1b19" stroke-width="1.6"/><line x1="98.0" y1="86" x2="98.0" y2="52" stroke="#1b1b19" stroke-width="1" stroke-dasharray="2 3"/><circle cx="98.0" cy="46" r="8" fill="#3a52d6"/><rect x="160" y="91" width="76" height="166" rx="9" fill="#fff" stroke="#1b1b19" stroke-width="1.6"/><line x1="198.0" y1="91" x2="198.0" y2="52" stroke="#1b1b19" stroke-width="1" stroke-dasharray="2 3"/><circle cx="198.0" cy="46" r="8" fill="#c4482a"/><rect x="260" y="96" width="76" height="156" rx="9" fill="#fff" stroke="#1b1b19" stroke-width="1.6"/><line x1="298.0" y1="96" x2="298.0" y2="52" stroke="#1b1b19" stroke-width="1" stroke-dasharray="2 3"/><circle cx="298.0" cy="46" r="8" fill="#3a52d6"/><rect x="360" y="101" width="76" height="146" rx="9" fill="#fff" stroke="#1b1b19" stroke-width="1.6"/><line x1="398.0" y1="101" x2="398.0" y2="52" stroke="#1b1b19" stroke-width="1" stroke-dasharray="2 3"/><circle cx="398.0" cy="46" r="8" fill="#c4482a"/><rect x="450" y="111" width="74" height="126" rx="9" fill="#fff" stroke="#1b1b19" stroke-width="1.6"/><line x1="487.0" y1="111" x2="487.0" y2="52" stroke="#1b1b19" stroke-width="1" stroke-dasharray="2 3"/><circle cx="487.0" cy="46" r="8" fill="#3a52d6"/><text x="280" y="302" text-anchor="middle" font-family="JetBrains Mono,monospace" font-size="14" fill="#3b3a36">z₀ → z₁ → z₂ → z₃ → z₄ · every state hooked and cached</text></svg></div><figcaption>Figure 1. One hook and cache layer across every latent state.</figcaption></figure><p>Language model interpretability moved quickly in part because researchers shared tools. <a href="https://github.com/TransformerLensOrg/TransformerLens" target="_blank" rel="noopener">TransformerLens</a> gave everyone a common way to load a model, read its internals and run experiments. World models had nothing like it.</p>
+<p>Probing, activation patching, sparse autoencoders and surprise analysis share the same basic steps across models, yet researchers rebuild them for each architecture, because existing tools assume a transformer language model. That fragmentation reflects the tooling, not the models. The shared structure of world models fits in a small, typed interface (<a href="https://arxiv.org/abs/2606.09936" target="_blank" rel="noopener">Challagundla et al., 2026</a>).</p>
+<blockquote>World Model Lens is a unified interpretability library for world models and their families.</blockquote>
+<h2 id="interface">One interface for every world model</h2>
+<p>Each model is wrapped by an adapter that implements four required methods (encode, transition, initial state, sample) and declares which optional heads it has (decode, reward, continue, actor, critic). That capability descriptor lets reinforcement-learning and self-supervised world models both work without pretending to be the other.</p>
+<p>On top sits one hook and cache layer. It records activations at every timestep, runs imagination rollouts and replays interventions, whatever the architecture underneath.</p>
+<h2 id="families">Supported families</h2><table class="dt"><tr><td>Recurrent state-space</td><td>DreamerV1–V3, PlaNet</td></tr><tr><td>JEPA</td><td>I-JEPA, V-JEPA</td></tr><tr><td>Transformer</td><td>IRIS, Decision Transformer</td></tr><tr><td>Latent planning</td><td>TD-MPC2</td></tr><tr><td>Contrastive</td><td>CWM, SPR-style</td></tr><tr><td>VAE + RNN</td><td>Ha and Schmidhuber</td></tr><tr><td>Video and diffusion</td><td>Video, diffusion models</td></tr><tr><td>Domain adapters</td><td>Robotics, driving</td></tr></table>
+<p>Official checkpoints load by name for DreamerV3, I-JEPA, V-JEPA and IRIS. Any other model needs an adapter, and the repository includes a documented template.</p>
+<h2 id="quickstart">Quickstart</h2><figure class="term"><div class="bar"><i></i><i></i><i></i><span>python</span></div><pre>git clone https://github.com/Bhavith-Chandra/WorldModelLens.git
+cd WorldModelLens
+pip install -e .</pre></figure><figure class="term"><div class="bar"><i></i><i></i><i></i><span>python</span></div><pre>import torch
+from world_model_lens import HookedWorldModel
+from world_model_lens.hub import ModelHub
+
+adapter = ModelHub.load(&quot;dreamerv3-atari-boxing-size1m&quot;, device=&quot;cpu&quot;)
+wm = HookedWorldModel(adapter=adapter, config=adapter.config)
+
+frames = torch.randint(0, 256, (16, 64, 64, 3)).float()
+world_traj, latent_traj, cache = wm.run_with_cache(observations=frames)</pre></figure>
+<p>From there, the same cache feeds probing, patching, branching and safety analysis. The repository includes eight notebooks, from patching basics to a DreamerV3 case study, and more than a dozen example scripts.</p>
+<h2 id="findings">Early findings</h2>
+<p>Preliminary results from our internal studies of Meta's 632-million-parameter I-JEPA, not yet peer reviewed:</p>
+<ul><li><strong>Physical variables can be located and steered.</strong> Probes decode properties such as brightness, position and edge orientation from the model's layers. A probe-gradient steering method moved target variables far more strongly than directions found by PCA, ICA or NMF, while leaving the rest of the image intact. Decodability beat an architecture-matched random baseline, so it is learned rather than built in.</li>
+<li><strong>Attention is not explanation.</strong> In the first predictor layer, 40.4% of samples showed ranking inversions: the patches the model attended to most were the least causally responsible. Integrated Gradients identified the causal patches more reliably.</li></ul>
+<h2 id="use">How we use it at Almagest</h2>
+<ul><li><strong>Evaluation:</strong> finding where a model fails, and why.</li><li><strong>Ratings:</strong> checking whether a model's internal state tracks the real world.</li>
+<li><strong>Monitoring:</strong> reading a deployed model's internals to flag confusion before it acts.</li><li><strong>Our own models:</strong> making sure the market world model we are building can explain itself.</li></ul>
+<h2 id="involved">Get involved</h2>
+<p>World Model Lens is MIT licensed and open to contributions. <a href="https://github.com/Bhavith-Chandra/WorldModelLens" target="_blank" rel="noopener">Try it on GitHub</a>, open an issue, or add an adapter for your model.</p>
+<figure class="term"><div class="bar"><i></i><i></i><i></i><span>python</span></div><pre>@misc{challagundla2026onelens,
+  title         = {One Lens, Many Worlds: A Capability-Typed Interface for World-Model Interpretability},
+  author        = {Bhavith Chandra Challagundla and Sanskar Pandey and Param Thakkar and Rishikesh Mallagundla and Yugandhar Reddy Gogireddy and Wenhao Lu and Hindol Roy Choudhury and Shravani Challagundla and Mohamed Deraz Nasr and Spursh Deshpande},
+  year          = {2026},
+  eprint        = {2606.09936},
+  archivePrefix = {arXiv},
+  primaryClass  = {cs.LG},
+  url           = {https://arxiv.org/abs/2606.09936}
+}</pre></figure></div></article></div>
+<footer><div class="wrap"><div class="fl"><b>Almagest</b> · World model interpretability research, New York</div>
+<nav><a href="../research.html">Research</a><a href="../writing.html">Writing</a><a href="../about.html">About</a><a href="../partners.html">Partners</a><a href="https://github.com/Bhavith-Chandra/WorldModelLens" target="_blank" rel="noopener">GitHub</a><span>© 2026</span></nav></div></footer>
+<script>(function(){
+const R=document.body.dataset.root||"";
+const IDX=[{"t": "Why physical AI must be interpretable", "k": "paper", "h": "writing/why-physical-ai-must-be-interpretable.html"}, {"t": "Inside World Model Lens", "k": "post", "h": "writing/inside-world-model-lens.html"}, {"t": "One Lens, Many Worlds: A Capability-Typed Interface for World-Model Interpretability", "k": "paper", "h": "https://arxiv.org/abs/2606.09936"}, {"t": "Research agenda: a world model for markets", "k": "agenda", "h": "research/finance.html"}, {"t": "Research agenda: a safety and monitoring layer for physical AI", "k": "agenda", "h": "research/physical-ai.html"}, {"t": "Proposal: public ratings for physical AI models", "k": "agenda", "h": "research/ratings.html"}, {"t": "Research", "k": "page", "h": "research.html"}, {"t": "Finance", "k": "research area", "h": "research/finance.html"}, {"t": "Physical AI", "k": "research area", "h": "research/physical-ai.html"}, {"t": "Ratings", "k": "research area", "h": "research/ratings.html"}, {"t": "World Model Lens", "k": "toolkit", "h": "research.html#lens"}, {"t": "About Almagest", "k": "page", "h": "about.html"}, {"t": "Team", "k": "about", "h": "about.html"}, {"t": "Contact", "k": "about", "h": "about.html#contact"}, {"t": "Partners", "k": "page", "h": "partners.html"}, {"t": "Design partnership", "k": "partners", "h": "partners.html?interest=physical"}, {"t": "Work with us", "k": "partners", "h": "partners.html"}];
+const go=h=>/^https?:/.test(h)?h:R+h;
+
+/* search */
+const q=document.getElementById('q'),box=document.getElementById('qr');
+if(q&&box){
+  let sel=-1;
+  const esc=s=>s.replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+  const draw=()=>{
+    const v=q.value.trim().toLowerCase();
+    if(!v){box.classList.remove('on');return}
+    const words=v.split(/\s+/);
+    const hits=IDX.filter(i=>words.every(w=>(i.t+' '+i.k).toLowerCase().includes(w))).slice(0,7);
+    sel=hits.length?0:-1;
+    box.innerHTML=hits.length?hits.map((i,n)=>`<a href="${go(i.h)}"${/^https?:/.test(i.h)?' target="_blank" rel="noopener"':''} class="${n===0?'sel':''}"><span>${esc(i.k)}</span><b>${esc(i.t)}</b></a>`).join(''):'<p>No results for “'+esc(q.value)+'”.</p>';
+    box.classList.add('on');
+  };
+  q.addEventListener('input',draw);
+  q.addEventListener('focus',draw);
+  q.addEventListener('keydown',e=>{
+    const a=[...box.querySelectorAll('a')];
+    if(e.key==='Escape'){q.blur();box.classList.remove('on');return}
+    if(!a.length)return;
+    if(e.key==='ArrowDown'||e.key==='ArrowUp'){e.preventDefault();sel=(sel+(e.key==='ArrowDown'?1:-1)+a.length)%a.length;a.forEach((x,n)=>x.classList.toggle('sel',n===sel))}
+    if(e.key==='Enter'&&sel>=0){e.preventDefault();a[sel].click()}
+  });
+  document.addEventListener('click',e=>{if(!e.target.closest('.search'))box.classList.remove('on')});
+  document.addEventListener('keydown',e=>{if(e.key==='/'&&!/input|textarea/i.test(document.activeElement.tagName)){e.preventDefault();q.focus()}});
+}
+
+/* writing filters: type tabs + ?topic= */
+const wl=document.getElementById('wl');
+if(wl){
+  const tabs=[...wl.querySelectorAll('.tabs button')],rows=[...wl.querySelectorAll('.row')];
+  const topic=new URLSearchParams(location.search).get('topic');
+  let ty='all';
+  const tn=document.getElementById('tn');
+  if(topic){tn.hidden=false;tn.innerHTML='Topic: <b>'+topic.replace(/[<>&]/g,'')+'</b> · <a href="writing.html">Clear</a>';
+    document.querySelectorAll('.side .chip').forEach(c=>{if(c.textContent===topic)c.classList.add('on')})}
+  const apply=()=>{let n=0;rows.forEach(r=>{const ok=(ty==='all'||r.dataset.ty===ty)&&(!topic||r.dataset.tags.split('|').includes(topic));r.hidden=!ok;r.classList.remove('last');if(ok)n++});const vis=rows.filter(r=>!r.hidden);if(vis.length)vis[vis.length-1].classList.add('last');
+    document.getElementById('empty').style.display=n?'none':'block'};
+  tabs.forEach(b=>b.addEventListener('click',()=>{tabs.forEach(x=>x.classList.toggle('on',x===b));ty=b.dataset.f;apply()}));
+  apply();
+}
+
+/* article contents: highlight the section in view */
+const toc=[...document.querySelectorAll('.toc a.t')];
+if(toc.length&&'IntersectionObserver' in window){
+  const map=new Map(toc.map(a=>[a.getAttribute('href').slice(1),a]));
+  const io=new IntersectionObserver(es=>{es.forEach(e=>{if(e.isIntersecting){toc.forEach(a=>a.classList.remove('on'));const a=map.get(e.target.id);if(a)a.classList.add('on')}})},{rootMargin:'-80px 0px -70% 0px'});
+  map.forEach((a,id)=>{const h=document.getElementById(id);if(h)io.observe(h)});
+}
+})();
+</script>
+
+</body>
+</html>

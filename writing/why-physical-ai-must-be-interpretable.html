@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Why physical AI must be interpretable — Almagest</title>
+<meta name="claude:search" content="Why an agent that acts through a learned world model cannot be certified by its behavior, and what a pendulum experiment showed.">
+<meta name="description" content="Why an agent that acts through a learned world model cannot be certified by its behavior, and what a pendulum experiment showed.">
+<meta property="og:title" content="Why physical AI must be interpretable — Almagest">
+<meta property="og:description" content="Why an agent that acts through a learned world model cannot be certified by its behavior, and what a pendulum experiment showed.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,500;0,8..60,600;1,8..60,400&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap">
+<link rel="stylesheet" href="../style.css?v=cd78572e">
+</head>
+<body data-root="../">
+<header class="top"><div class="wrap">
+<a class="logo" href="../index.html">Almagest</a>
+<div class="search" role="search"><input id="q" type="search" placeholder="Search research and writing" aria-label="Search research and writing" autocomplete="off"><div class="results" id="qr" role="listbox"></div></div>
+<a class="gh" href="https://github.com/Bhavith-Chandra/WorldModelLens" target="_blank" rel="noopener">GitHub</a>
+</div></header>
+<div class="wrap art"><aside class="toc"><a class="back" href="../writing.html">← Writing</a><h6>Contents</h6><a class="t" href="#four">Four reasons behavior is not enough</a><a class="t" href="#experiment">The experiment</a><a class="t" href="#provide">What interpretability must provide</a><a class="t" href="#matters">Why this matters for Almagest</a></aside>
+<article><div class="eyebrow g">Paper</div><h1>Why physical AI<br>must be interpretable</h1><p class="sub">An agent that acts through a learned world model cannot be certified by measuring its behavior. Here is why, and what we found when we tested it.</p><div class="meta">Bhavith Chandra Challagundla, with researchers from Elemental Research Group<i>·</i>Dec 2026<i>·</i>9 min read</div>
+<div class="prose"><figure><div class="fig"><svg viewBox="0 0 560 330" role="img" aria-label="Two pendulums: one learns gravity from colour, one from motion">
+<line x1="50" y1="48" x2="510" y2="48" stroke="#1b1b19" stroke-width="2"/>
+<line x1="200" y1="48" x2="135" y2="196" stroke="#1b1b19" stroke-width="2"/>
+<line x1="400" y1="48" x2="445" y2="196" stroke="#1b1b19" stroke-width="2"/>
+<path d="M90 236 Q 140 262 210 232" stroke="#a3a19a" stroke-width="1.4" stroke-dasharray="2 5" fill="none"/>
+<circle cx="135" cy="205" r="18" fill="#c4482a"/>
+<circle cx="445" cy="205" r="18" fill="#3a52d6"/>
+<text x="135" y="266" text-anchor="middle" font-family="JetBrains Mono,monospace" font-size="14" fill="#3b3a36">gravity from colour</text>
+<text x="445" y="266" text-anchor="middle" font-family="JetBrains Mono,monospace" font-size="14" fill="#3b3a36">gravity from motion</text>
+</svg></div><figcaption>Figure 1. Two pendulum models: one learns gravity from motion, one from colour.</figcaption></figure><p>Machines that act in the physical world increasingly do so by consulting a learned world model. A robot imagines the consequences of candidate actions and executes the one whose imagined outcome looks best. Every decision it makes inherits the model's beliefs about how the world works.</p>
+<p>If a model believes that braking distance depends on the colour of the road rather than its wetness, the agent will act on that belief, consistently and confidently, in exactly the situations where it is false. Whether such an agent can be trusted reduces, to a large extent, to one question: <em>what does the model believe, and why?</em></p>
+<blockquote>A physical AI system that acts through a learned world model can be trusted only to the extent that we can verify which variables it represents and how they cause its predictions.</blockquote>
+<p>Today that question is answered almost entirely by measuring behavior: prediction loss on held-out data, success rates on benchmarks, hours or miles without incident. In our new paper we argue that behavioral measurement cannot answer it, and that interpretability is a structural requirement of physical AI rather than an optional diagnostic.</p>
+<h2 id="four">Four reasons behavior is not enough</h2>
+<ol><li><strong>Accuracy does not reveal what a model has learned.</strong> A model trained on finite data is constrained only where the data is, so a model that has learned a correlate of physics can be as accurate as one that has learned the physics, or more so.</li>
+<li><strong>Planning seeks out the model's errors.</strong> The agent does not sample actions at random; it minimizes a cost computed by the model, and minimization is drawn toward exactly the places where the model is wrong.</li>
+<li><strong>Physical failures are rare and irreversible.</strong> A wrong answer from a chatbot can be retried; a wrong action from a robot can harm something or someone, and the failures that matter are too rare for any feasible amount of testing to find.</li>
+<li><strong>Failures cannot be diagnosed or repaired from behavior.</strong> When an agent fails, its record says that it failed but not which belief was wrong, so neither a fix nor the agent's own confidence can be grounded without access to its internal variables.</li></ol>
+<h2 id="experiment">The experiment</h2>
+<p>We trained pixel-based world models of a damped pendulum. In the training data, the bob's colour happens to track gravity, as appearance often correlates with physics in any finite dataset. One model was trained on data where gravity must be inferred from motion; another on confounded data, where colour offers a shortcut.</p>
+<p>The shortcut model wins on validation, so standard model selection picks it in every seed. Then it fails once colour and gravity come apart. Interpretability exposes the shortcut in advance, using training data alone.</p>
+<table class="dt"><tr><td>Validation error, shortcut model vs. causal model</td><td>0.024 vs 0.127 rad (5.3× better)</td></tr><tr><td>Seeds in which validation selects the shortcut</td><td>5 of 5</td></tr><tr><td>Shortcut model error once colour is decorrelated from gravity</td><td>grows 7.1×</td></tr><tr><td>Effect of changing colour alone, physics fixed</td><td>19× larger prediction shift</td></tr><tr><td>Similarity of the shortcut model's gravity and colour probes</td><td>cosine 1.00</td></tr><tr><td>Planner choosing among 64 candidates: realized vs. predicted cost</td><td>12×</td></tr></table>
+<p>Two findings stand out. First, the shortcut model's “gravity” variable is literally a colour variable: the probe directions coincide. Second, when either model is used for planning, the realized cost is twelve times the predicted cost, because the planner finds the model's blind spots. Neither model responds to a change in gravity with the correct sign, and suppressing the shortcut does not restore the physics; only a test of the model's physical variables reveals this.</p>
+<h2 id="provide">What interpretability must provide</h2>
+<p>The paper defines what it means for a world model to represent a physical variable, as opposed to what it causes: a variable can be decodable from the latent state without driving the model's predictions, and the reverse. Certification needs both. In practice, that means probes to test what is encoded, interventions to test what is used, and monitors that read those variables at run time.</p>
+<h2 id="matters">Why this matters for Almagest</h2>
+<p>This is the reasoning behind our physical AI work. Evaluation that only scores behavior will keep selecting models like the shortcut model above. Our safety and monitoring layer is built on the opposite principle: inspect what the model represents, test what it uses, and watch those variables in deployment.</p>
+<p>Every number in the paper is generated from stored results and checked automatically, and the full study reproduces on a laptop CPU. <a href="https://github.com/Bhavith-Chandra/WorldModelLens" target="_blank" rel="noopener">Code, results and paper source on GitHub</a>.</p>
+<div class="ref"><div class="eyebrow g">Paper</div><h3>Why Physical AI Must Be Interpretable</h3>
+<p>Bhavith Chandra Challagundla, Chaewon Yoon, Jithendra Puppala, Yugandhar Gogireddy, Cherishma Kumar Subhasa. New York University, University of Wisconsin–Madison, University of Southern California, Carnegie Mellon University.</p></div></div></article></div>
+<footer><div class="wrap"><div class="fl"><b>Almagest</b> · World model interpretability research, New York</div>
+<nav><a href="../research.html">Research</a><a href="../writing.html">Writing</a><a href="../about.html">About</a><a href="../partners.html">Partners</a><a href="https://github.com/Bhavith-Chandra/WorldModelLens" target="_blank" rel="noopener">GitHub</a><span>© 2026</span></nav></div></footer>
+<script>(function(){
+const R=document.body.dataset.root||"";
+const IDX=[{"t": "Why physical AI must be interpretable", "k": "paper", "h": "writing/why-physical-ai-must-be-interpretable.html"}, {"t": "Inside World Model Lens", "k": "post", "h": "writing/inside-world-model-lens.html"}, {"t": "One Lens, Many Worlds: A Capability-Typed Interface for World-Model Interpretability", "k": "paper", "h": "https://arxiv.org/abs/2606.09936"}, {"t": "Research agenda: a world model for markets", "k": "agenda", "h": "research/finance.html"}, {"t": "Research agenda: a safety and monitoring layer for physical AI", "k": "agenda", "h": "research/physical-ai.html"}, {"t": "Proposal: public ratings for physical AI models", "k": "agenda", "h": "research/ratings.html"}, {"t": "Research", "k": "page", "h": "research.html"}, {"t": "Finance", "k": "research area", "h": "research/finance.html"}, {"t": "Physical AI", "k": "research area", "h": "research/physical-ai.html"}, {"t": "Ratings", "k": "research area", "h": "research/ratings.html"}, {"t": "World Model Lens", "k": "toolkit", "h": "research.html#lens"}, {"t": "About Almagest", "k": "page", "h": "about.html"}, {"t": "Team", "k": "about", "h": "about.html"}, {"t": "Contact", "k": "about", "h": "about.html#contact"}, {"t": "Partners", "k": "page", "h": "partners.html"}, {"t": "Design partnership", "k": "partners", "h": "partners.html?interest=physical"}, {"t": "Work with us", "k": "partners", "h": "partners.html"}];
+const go=h=>/^https?:/.test(h)?h:R+h;
+
+/* search */
+const q=document.getElementById('q'),box=document.getElementById('qr');
+if(q&&box){
+  let sel=-1;
+  const esc=s=>s.replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+  const draw=()=>{
+    const v=q.value.trim().toLowerCase();
+    if(!v){box.classList.remove('on');return}
+    const words=v.split(/\s+/);
+    const hits=IDX.filter(i=>words.every(w=>(i.t+' '+i.k).toLowerCase().includes(w))).slice(0,7);
+    sel=hits.length?0:-1;
+    box.innerHTML=hits.length?hits.map((i,n)=>`<a href="${go(i.h)}"${/^https?:/.test(i.h)?' target="_blank" rel="noopener"':''} class="${n===0?'sel':''}"><span>${esc(i.k)}</span><b>${esc(i.t)}</b></a>`).join(''):'<p>No results for “'+esc(q.value)+'”.</p>';
+    box.classList.add('on');
+  };
+  q.addEventListener('input',draw);
+  q.addEventListener('focus',draw);
+  q.addEventListener('keydown',e=>{
+    const a=[...box.querySelectorAll('a')];
+    if(e.key==='Escape'){q.blur();box.classList.remove('on');return}
+    if(!a.length)return;
+    if(e.key==='ArrowDown'||e.key==='ArrowUp'){e.preventDefault();sel=(sel+(e.key==='ArrowDown'?1:-1)+a.length)%a.length;a.forEach((x,n)=>x.classList.toggle('sel',n===sel))}
+    if(e.key==='Enter'&&sel>=0){e.preventDefault();a[sel].click()}
+  });
+  document.addEventListener('click',e=>{if(!e.target.closest('.search'))box.classList.remove('on')});
+  document.addEventListener('keydown',e=>{if(e.key==='/'&&!/input|textarea/i.test(document.activeElement.tagName)){e.preventDefault();q.focus()}});
+}
+
+/* writing filters: type tabs + ?topic= */
+const wl=document.getElementById('wl');
+if(wl){
+  const tabs=[...wl.querySelectorAll('.tabs button')],rows=[...wl.querySelectorAll('.row')];
+  const topic=new URLSearchParams(location.search).get('topic');
+  let ty='all';
+  const tn=document.getElementById('tn');
+  if(topic){tn.hidden=false;tn.innerHTML='Topic: <b>'+topic.replace(/[<>&]/g,'')+'</b> · <a href="writing.html">Clear</a>';
+    document.querySelectorAll('.side .chip').forEach(c=>{if(c.textContent===topic)c.classList.add('on')})}
+  const apply=()=>{let n=0;rows.forEach(r=>{const ok=(ty==='all'||r.dataset.ty===ty)&&(!topic||r.dataset.tags.split('|').includes(topic));r.hidden=!ok;r.classList.remove('last');if(ok)n++});const vis=rows.filter(r=>!r.hidden);if(vis.length)vis[vis.length-1].classList.add('last');
+    document.getElementById('empty').style.display=n?'none':'block'};
+  tabs.forEach(b=>b.addEventListener('click',()=>{tabs.forEach(x=>x.classList.toggle('on',x===b));ty=b.dataset.f;apply()}));
+  apply();
+}
+
+/* article contents: highlight the section in view */
+const toc=[...document.querySelectorAll('.toc a.t')];
+if(toc.length&&'IntersectionObserver' in window){
+  const map=new Map(toc.map(a=>[a.getAttribute('href').slice(1),a]));
+  const io=new IntersectionObserver(es=>{es.forEach(e=>{if(e.isIntersecting){toc.forEach(a=>a.classList.remove('on'));const a=map.get(e.target.id);if(a)a.classList.add('on')}})},{rootMargin:'-80px 0px -70% 0px'});
+  map.forEach((a,id)=>{const h=document.getElementById(id);if(h)io.observe(h)});
+}
+})();
+</script>
+
+</body>
+</html>
