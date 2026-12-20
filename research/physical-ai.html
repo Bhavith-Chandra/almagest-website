@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>A safety and monitoring layer for physical AI — Almagest</title>
+<meta name="claude:search" content="Almagest&#x27;s research agenda for physical AI: failure data, a safety and monitoring layer from development to runtime, and evaluation of world models and robot policies.">
+<meta name="description" content="Almagest&#x27;s research agenda for physical AI: failure data, a safety and monitoring layer from development to runtime, and evaluation of world models and robot policies.">
+<meta property="og:title" content="A safety and monitoring layer for physical AI — Almagest">
+<meta property="og:description" content="Almagest&#x27;s research agenda for physical AI: failure data, a safety and monitoring layer from development to runtime, and evaluation of world models and robot policies.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,500;0,8..60,600;1,8..60,400&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap">
+<link rel="stylesheet" href="../style.css?v=cd78572e">
+</head>
+<body data-root="../">
+<header class="top"><div class="wrap">
+<a class="logo" href="../index.html">Almagest</a>
+<div class="search" role="search"><input id="q" type="search" placeholder="Search research and writing" aria-label="Search research and writing" autocomplete="off"><div class="results" id="qr" role="listbox"></div></div>
+<a class="gh" href="https://github.com/Bhavith-Chandra/WorldModelLens" target="_blank" rel="noopener">GitHub</a>
+</div></header>
+<div class="wrap shell"><aside class="side"><nav aria-label="Site"><a href="../index.html">Home</a><a href="../research.html">Research</a><a href="../writing.html">Writing</a><a href="../about.html">About</a><a href="../partners.html">Partners</a><h6>Research areas</h6><a href="../research/finance.html">Finance</a><a href="../research/physical-ai.html" class=on>Physical AI</a><a href="../research/ratings.html">Ratings</a><a href="../research.html#lens">World Model Lens</a></nav>
+<h6>Topics</h6><div class="chips tgs"><div class="tg"><a class="chip" href="../writing.html?topic=World+models">World models</a></div><div class="tg"><a class="chip" href="../writing.html?topic=Interpretability">Interpretability</a></div><div class="tg"><a class="chip" href="../writing.html?topic=Physical+AI">Physical AI</a><a class="chip" href="../writing.html?topic=Evaluation">Evaluation</a></div><div class="tg"><a class="chip" href="../writing.html?topic=Finance">Finance</a><a class="chip" href="../writing.html?topic=Open+source">Open source</a></div></div>
+<a class="contact" href="../about.html#contact">Contact</a></aside><main id="main"><div class="head"><span class="eyebrow">Research agenda · Physical AI</span><h1 class="ptitle">A safety and monitoring layer for physical AI</h1>
+<p class="plede">Find where a world model fails, understand why, and stop it before it acts.</p><div class="meta">Almagest<i>·</i>Dec 2026<i>·</i>3 min read</div></div>
+<div class="win"><div class="wbar"><i></i><i></i><i></i><span>monitor.almagest — fleet</span><em>Illustrative</em></div><div class="wgrid pai"><div class="l"><div class="lh">Fleet · live monitors</div><div class="fleet"><b>arm-014</b><span>pick-and-place · bin 3</span><span class="pill">nominal</span></div><div class="fleet"><b>arm-022</b><span>pick-and-place · bin 1</span><span class="pill">nominal</span></div><div class="fleet hot"><b>arm-031</b><span>reach · glossy object</span><span class="pill bad">confused · held</span></div><div class="fleet"><b>amr-007</b><span>navigation · aisle C</span><span class="pill">nominal</span></div></div>
+<div class="r"><div class="inc">Incident · arm-031</div><h4>Action held before execution</h4>
+<p>Latent state left the training distribution. Depth estimate relies on surface sheen, not geometry.</p>
+<div class="kv">ood_score 0.91<br>probe(depth) R² 0.31<br>suggested: add 240 glossy-object samples</div></div></div></div>
+<div class="qs"><p>Which physical variables does a model represent, and which does it use?</p><p>Can a runtime monitor catch confusion early enough to hold an action?</p><p>How do we turn rare failures into targeted training data?</p></div>
+<section class="card"><div class="ch">What we do</div><div class="offer">
+<div><span class="eyebrow">01 · Data</span><h3>Failure data</h3><p>Real and simulated failures, each captured with its context and labelled with a root cause: which variable the model got wrong, and why. Teams use it to fix a model with targeted data instead of retraining on everything.</p></div>
+<div><span class="eyebrow">02 · Safety</span><h3>Safety and monitoring layer</h3><p>Monitors that read a model's internal state from development through to runtime. When a model is confused, the layer flags it and holds or hands off the action before it executes, and every incident becomes new failure data.</p></div>
+<div><span class="eyebrow">03 · Evaluation</span><h3>Evaluation</h3><p>Tests of world models and robot policies that check what a model represents and uses, not only how often it succeeds. The same method underpins our proposed <a class="tlink" href="ratings.html">public ratings for physical AI models</a>.</p></div>
+</div></section><section class="card"><div class="ch">Why failure data matters</div><div class="fdm"><div class="fdm-t">
+<p>A physical AI model learns from the situations it has seen, and most training data shows things going right: the grasp that held, the lane that was clear. The situations that decide whether a robot or vehicle is safe are the rare ones: a glossy object under overhead light, a wet road at dusk, a sensor that slowly drifts.</p>
+<p>Those cases are too rare to collect by accident and too costly to discover in deployment. Physical failures can harm something or someone, and they cannot simply be retried.</p>
+<p>Failure data makes them usable. A failure labelled with its root cause tells a team what the model believed and why it was wrong, which is what a fix, an evaluation and a runtime monitor all need.</p></div>
+<div class="rec"><div class="rec-h"><span>failure record · F-0412</span><em>Illustrative</em></div><dl>
+<dt>robot</dt><dd>arm-031 · reach</dd><dt>scene</dt><dd>glossy cup, overhead light</dd>
+<dt>outcome</dt><dd class="bad">grasp missed, action held</dd><dt>root cause</dt><dd>depth read from surface sheen, not geometry</dd>
+<dt>variable</dt><dd>depth · probe R² 0.31</dd><dt>fix</dt><dd class="ok">add 240 glossy-object samples</dd></dl></div></div></section>
+<section class="card"><div class="ch">Questions we are working on</div><ol class="ol"><li>Robots and vehicles increasingly act by consulting a learned world model. Our paper shows why behavior alone cannot certify them: a model that inferred gravity from colour looked 5.3× more accurate on validation, and a planner using it paid 12× its predicted cost.</li><li>We work in three layers alongside the teams who build these models: failure data labelled with root causes, a safety and monitoring layer that reads a model's internal state from development to runtime, and evaluation of world models and robot policies. Models and data stay with their owners.</li></ol></section>
+<section class="card"><div class="ch">Related writing</div><div class="rows"><div class="row" data-ty="paper" data-tags="Physical AI|Interpretability"><div class="ty">paper</div><a href="../writing/why-physical-ai-must-be-interpretable.html"><h3>Why physical AI must be interpretable</h3><div class="meta">Bhavith Chandra Challagundla, with researchers from Elemental Research Group<i>·</i>Dec 2026<i>·</i>9 min read</div></a><div class="chips"><a class="chip" href="../writing.html?topic=Physical+AI">Physical AI</a><a class="chip" href="../writing.html?topic=Interpretability">Interpretability</a></div></div><div class="row" data-ty="agenda" data-tags="Physical AI|Evaluation"><div class="ty">agenda</div><a href="../research/physical-ai.html"><h3>Research agenda: a safety and monitoring layer for physical AI</h3><div class="meta">Almagest<i>·</i>Dec 2026<i>·</i>3 min read</div></a><div class="chips"><a class="chip" href="../writing.html?topic=Physical+AI">Physical AI</a><a class="chip" href="../writing.html?topic=Evaluation">Evaluation</a></div></div><div class="row" data-ty="agenda" data-tags="Physical AI|Evaluation"><div class="ty">agenda</div><a href="../research/ratings.html"><h3>Proposal: public ratings for physical AI models</h3><div class="meta">Almagest<i>·</i>Dec 2026<i>·</i>3 min read</div></a><div class="chips"><a class="chip" href="../writing.html?topic=Physical+AI">Physical AI</a><a class="chip" href="../writing.html?topic=Evaluation">Evaluation</a></div></div></div></section>
+<p class="cta">Deploying a world model in the physical world? <a class="tlink" href="../about.html#contact">Get in touch.</a></p></main></div>
+<footer><div class="wrap"><div class="fl"><b>Almagest</b> · World model interpretability research, New York</div>
+<nav><a href="../research.html">Research</a><a href="../writing.html">Writing</a><a href="../about.html">About</a><a href="../partners.html">Partners</a><a href="https://github.com/Bhavith-Chandra/WorldModelLens" target="_blank" rel="noopener">GitHub</a><span>© 2026</span></nav></div></footer>
+<script>(function(){
+const R=document.body.dataset.root||"";
+const IDX=[{"t": "Why physical AI must be interpretable", "k": "paper", "h": "writing/why-physical-ai-must-be-interpretable.html"}, {"t": "Inside World Model Lens", "k": "post", "h": "writing/inside-world-model-lens.html"}, {"t": "One Lens, Many Worlds: A Capability-Typed Interface for World-Model Interpretability", "k": "paper", "h": "https://arxiv.org/abs/2606.09936"}, {"t": "Research agenda: a world model for markets", "k": "agenda", "h": "research/finance.html"}, {"t": "Research agenda: a safety and monitoring layer for physical AI", "k": "agenda", "h": "research/physical-ai.html"}, {"t": "Proposal: public ratings for physical AI models", "k": "agenda", "h": "research/ratings.html"}, {"t": "Research", "k": "page", "h": "research.html"}, {"t": "Finance", "k": "research area", "h": "research/finance.html"}, {"t": "Physical AI", "k": "research area", "h": "research/physical-ai.html"}, {"t": "Ratings", "k": "research area", "h": "research/ratings.html"}, {"t": "World Model Lens", "k": "toolkit", "h": "research.html#lens"}, {"t": "About Almagest", "k": "page", "h": "about.html"}, {"t": "Team", "k": "about", "h": "about.html"}, {"t": "Contact", "k": "about", "h": "about.html#contact"}, {"t": "Partners", "k": "page", "h": "partners.html"}, {"t": "Design partnership", "k": "partners", "h": "partners.html?interest=physical"}, {"t": "Work with us", "k": "partners", "h": "partners.html"}];
+const go=h=>/^https?:/.test(h)?h:R+h;
+
+/* search */
+const q=document.getElementById('q'),box=document.getElementById('qr');
+if(q&&box){
+  let sel=-1;
+  const esc=s=>s.replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+  const draw=()=>{
+    const v=q.value.trim().toLowerCase();
+    if(!v){box.classList.remove('on');return}
+    const words=v.split(/\s+/);
+    const hits=IDX.filter(i=>words.every(w=>(i.t+' '+i.k).toLowerCase().includes(w))).slice(0,7);
+    sel=hits.length?0:-1;
+    box.innerHTML=hits.length?hits.map((i,n)=>`<a href="${go(i.h)}"${/^https?:/.test(i.h)?' target="_blank" rel="noopener"':''} class="${n===0?'sel':''}"><span>${esc(i.k)}</span><b>${esc(i.t)}</b></a>`).join(''):'<p>No results for “'+esc(q.value)+'”.</p>';
+    box.classList.add('on');
+  };
+  q.addEventListener('input',draw);
+  q.addEventListener('focus',draw);
+  q.addEventListener('keydown',e=>{
+    const a=[...box.querySelectorAll('a')];
+    if(e.key==='Escape'){q.blur();box.classList.remove('on');return}
+    if(!a.length)return;
+    if(e.key==='ArrowDown'||e.key==='ArrowUp'){e.preventDefault();sel=(sel+(e.key==='ArrowDown'?1:-1)+a.length)%a.length;a.forEach((x,n)=>x.classList.toggle('sel',n===sel))}
+    if(e.key==='Enter'&&sel>=0){e.preventDefault();a[sel].click()}
+  });
+  document.addEventListener('click',e=>{if(!e.target.closest('.search'))box.classList.remove('on')});
+  document.addEventListener('keydown',e=>{if(e.key==='/'&&!/input|textarea/i.test(document.activeElement.tagName)){e.preventDefault();q.focus()}});
+}
+
+/* writing filters: type tabs + ?topic= */
+const wl=document.getElementById('wl');
+if(wl){
+  const tabs=[...wl.querySelectorAll('.tabs button')],rows=[...wl.querySelectorAll('.row')];
+  const topic=new URLSearchParams(location.search).get('topic');
+  let ty='all';
+  const tn=document.getElementById('tn');
+  if(topic){tn.hidden=false;tn.innerHTML='Topic: <b>'+topic.replace(/[<>&]/g,'')+'</b> · <a href="writing.html">Clear</a>';
+    document.querySelectorAll('.side .chip').forEach(c=>{if(c.textContent===topic)c.classList.add('on')})}
+  const apply=()=>{let n=0;rows.forEach(r=>{const ok=(ty==='all'||r.dataset.ty===ty)&&(!topic||r.dataset.tags.split('|').includes(topic));r.hidden=!ok;r.classList.remove('last');if(ok)n++});const vis=rows.filter(r=>!r.hidden);if(vis.length)vis[vis.length-1].classList.add('last');
+    document.getElementById('empty').style.display=n?'none':'block'};
+  tabs.forEach(b=>b.addEventListener('click',()=>{tabs.forEach(x=>x.classList.toggle('on',x===b));ty=b.dataset.f;apply()}));
+  apply();
+}
+
+/* article contents: highlight the section in view */
+const toc=[...document.querySelectorAll('.toc a.t')];
+if(toc.length&&'IntersectionObserver' in window){
+  const map=new Map(toc.map(a=>[a.getAttribute('href').slice(1),a]));
+  const io=new IntersectionObserver(es=>{es.forEach(e=>{if(e.isIntersecting){toc.forEach(a=>a.classList.remove('on'));const a=map.get(e.target.id);if(a)a.classList.add('on')}})},{rootMargin:'-80px 0px -70% 0px'});
+  map.forEach((a,id)=>{const h=document.getElementById(id);if(h)io.observe(h)});
+}
+})();
+</script>
+
+</body>
+</html>
